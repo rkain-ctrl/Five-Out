@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five-Out Offense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's whiteboard come to life — clear, calm, gym-ready.
+   IDEA: the playbook diagram page, but the players actually move.
+   PICTURE: the half court, large, with navy players, red dashed passes, blue cuts.
+   COLOUR and TYPE: playbook navy, red, orange ball on a maple court; Barlow Condensed + Barlow.
+   LAYOUT: play tabs, then court beside the step list; controls under the court; stacks on phones. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0e1626);--ink:light-dark(#14213d,#e8ecf4);--soft:light-dark(#5b6478,#9aa5ba);
+ --line:light-dark(#e3e6ec,#24304a);--card:light-dark(#f4f6f9,#162038);
+ --navy:#14284b;--red:#c8283a;--blue:#1f63a8;--ball:#f0901e;--accent:light-dark(#c8283a,#ff5a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px;max-width:62ch}
+.tabs{display:grid;gap:12px;margin-bottom:18px}
+.tabs{gap:8px!important}
+.tg{border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.tg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px}
+.tg>summary::-webkit-details-marker{display:none}
+.tg>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--soft);border-bottom:2.5px solid var(--soft);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.tg[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.tg>summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:10px}
+.tl{font:700 20px "Barlow Condensed",sans-serif;color:var(--ink)}
+.cnt{font-size:14px;color:var(--soft)}
+.cur{font-size:14px;color:var(--accent);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}
+.tn{flex-basis:100%;font-size:14.5px;color:var(--soft);font-style:italic;margin:-2px 2px 4px;order:-1}
+@media(prefers-reduced-motion:reduce){.tg>summary::after{transition:none}}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tabs button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.court{background:#f8ead3;border-radius:14px;padding:10px;box-shadow:0 1px 0 #d9c3a0,0 10px 30px -14px rgba(20,40,75,.45)}
+.court svg{display:block;width:100%;height:auto}
+.cap{font:600 clamp(18px,2.4vw,22px)/1.3 Barlow,sans-serif;margin:14px 2px 10px;min-height:2.6em}
+.cap b{color:var(--accent);font-family:"Barlow Condensed",sans-serif;font-size:1.1em;margin-right:6px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#play{background:var(--red);border-color:var(--red);color:#fff;min-width:104px}
+.speed{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--soft);font-size:14px}
+.speed button{padding:0 12px}
+.speed button[aria-pressed=true],#flip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol li button{width:100%;text-align:left;display:block;padding:12px 14px;height:auto;line-height:1.4;font-weight:400;background:transparent}
+ol li button strong{display:block;font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.01em}
+ol li button.on{background:var(--card);border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+ol li button.done strong{color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:var(--soft)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.side h2{font:700 22px "Barlow Condensed",sans-serif;margin:0 0 10px}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+.rules{margin-top:clamp(32px,5vw,56px);border-top:1.5px solid var(--line);padding-top:clamp(20px,3vw,32px)}
+.rules h2{font:700 clamp(28px,4vw,38px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.rule{background:var(--card);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.rule.goal{grid-column:1/-1;background:var(--navy);color:#fff}.rule.goal h3{font-size:26px}.rule.goal p{font-size:17px;max-width:70ch}.rule.goal .w button{background:#fff;color:#14284b;border-color:#fff}
+.rule.wide{grid-column:1/-1}
+.ct{width:100%;border-collapse:collapse;font-size:15.5px;margin-top:4px}.ct th{text-align:left;font-weight:600;color:var(--soft);padding:6px 10px 6px 0;border-bottom:1.5px solid var(--line)}.ct td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}.ct td:nth-child(2){font-weight:600;white-space:nowrap}
+@media(max-width:600px){.ct thead{display:none}.ct tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.ct td{border:0;padding:2px 0;white-space:normal!important}}
+.rule h3{font:700 20px/1.15 "Barlow Condensed",sans-serif;margin:0}
+.rule p{margin:0;font-size:15.5px}
+.rule .w{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.rule .w button{min-height:40px;padding:0 12px;font-size:14.5px;background:var(--bg)}
+.dots{display:flex;gap:6px;margin:12px 2px 0;flex-wrap:wrap}
+.dots button{min-height:30px;height:30px;flex:1 1 0;min-width:22px;max-width:72px;padding:0;border:0;background:none;position:relative}
+.dots button::after{content:"";position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:var(--line)}
+.dots button.done::after{background:var(--soft);opacity:.5}.dots button.on::after{background:var(--accent)}
+#link.ok{border-color:var(--blue);color:var(--blue)}
+body.big .grid{grid-template-columns:minmax(0,1fr)}body.big .court{max-width:min(980px,100%);margin:0 auto}body.big .side{display:none}body.big .cap{font-size:clamp(20px,2.4vw,28px);max-width:980px;margin-inline:auto}body.big .ctrl,body.big .dots,body.big .key{max-width:980px;margin-inline:auto}
+.quiz{margin-top:clamp(32px,5vw,56px);border-top:1.5px solid var(--line);padding-top:clamp(20px,3vw,32px)}
+.quiz h2{font:700 clamp(28px,4vw,38px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.qcard{background:var(--card);border-radius:14px;padding:clamp(16px,3vw,26px);max-width:760px}
+.qmeta{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-bottom:8px}
+.qq{font:600 clamp(19px,2.4vw,23px)/1.3 Barlow,sans-serif;margin:0 0 14px}
+.qo{display:grid;gap:8px}
+.qo button{text-align:left;height:auto;padding:12px 16px;line-height:1.35;font-weight:500;background:var(--bg)}
+.qo button.right{border-color:#1f8a4c;box-shadow:inset 4px 0 0 #1f8a4c}
+.qo button.wrong{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.qo button:disabled{cursor:default;opacity:1;color:var(--ink)}
+.qf{margin:14px 0 0;font-size:16px}.qf b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.qa{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.qa .pri{background:var(--navy);border-color:var(--navy);color:#fff}
+@media(max-width:760px){.deskonly{display:none}}
+#stepbox>summary,.rule>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px}
+#stepbox>summary::-webkit-details-marker,.rule>summary::-webkit-details-marker{display:none}
+#stepbox>summary{margin-bottom:10px}#stepbox>summary h2{margin:0}
+.rule>summary{min-height:28px}
+@media(min-width:761px){#stepbox>summary,.rule>summary{pointer-events:none}#stepbox>summary .cnt{display:none}}
+@media(max-width:760px){
+ .grid{grid-template-columns:minmax(0,1fr);gap:14px}.speed{margin-left:0}
+ h1{font-size:30px}.sub{font-size:15px;margin-bottom:14px}
+ .tg>summary{flex-wrap:wrap;row-gap:0;padding:6px 14px}.tg .cnt{display:none}
+ .cur{flex-basis:100%;order:3;margin:-4px 0 4px}
+ .court{padding:6px;border-radius:12px}
+ .cap{font-size:17px;min-height:0;margin:10px 2px 10px}
+ .ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .ctrl>button{padding:0 8px;min-width:0}
+ .speed{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px}
+ .key{gap:4px 14px;font-size:13px}
+ #stepbox{border:1.5px solid var(--line);border-radius:12px;padding:0 14px}
+ #stepbox>summary{min-height:48px;align-items:center;margin:0}
+ #stepbox>summary::after,.rule>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--soft);border-bottom:2.5px solid var(--soft);transform:rotate(45deg) translateY(-3px)}
+ #stepbox[open]>summary::after,.rule[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+ .rule.goal>summary::after{border-color:#fff}
+ #stepbox[open]{padding-bottom:14px}#stepbox h2{font-size:19px}
+ .rule{padding:12px 14px}.rule>summary{align-items:center;min-height:36px}
+ .rgrid{gap:8px}
+ .note{display:none}
+}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Five-out motion offense</h1>
+  <p class="sub">Freshman playbook, man offense. Watch each action step by step: pass, move, fill the empty spot. Nobody stands after passing, and no cut or fill is passive. The goal of all of it: paint touches and ball reversals that create gaps, driving lanes and open shots.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid">
+    <section>
+      <div class="court">
+        <svg id="court" viewBox="0 0 500 470" role="img" aria-label="Half court diagram of the five-out offense">
+          <defs>
+            <marker id="ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f63a8"/></marker>
+            <marker id="ah-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8283a"/></marker>
+          </defs>
+          <g fill="none" stroke="#a88a62" stroke-width="2.2">
+            <rect x="1" y="1" width="498" height="468" rx="4"/>
+            <rect x="170" y="1" width="160" height="150"/>
+            <path d="M170 151 A80 80 0 0 0 330 151"/>
+            <path d="M40 1 V150 A240 240 0 0 0 460 150 V1"/>
+            <path d="M210 470 A40 40 0 0 1 290 470"/>
+          </g>
+          <line x1="215" y1="20" x2="285" y2="20" stroke="#7c6444" stroke-width="3"/>
+          <circle cx="250" cy="34" r="8" fill="none" stroke="#e0662a" stroke-width="2.5"/>
+          <g id="trails"></g>
+          <g id="players"></g>
+          <g id="screens"></g>
+          <circle id="ball" r="7" fill="#f0901e" stroke="#fff" stroke-width="1.5"/>
+          <g id="gp" opacity=".55" style="display:none"><circle r="16" fill="#14284b" stroke="#fff" stroke-width="2.5"/><text text-anchor="middle" dy="6" fill="#fff" font-family="Barlow,sans-serif" font-weight="700" font-size="17"></text></g>
+          <circle id="ghost" r="7" fill="#f0901e" stroke="#fff" stroke-width="1.5" opacity=".6" style="display:none"/>
+        </svg>
+      </div>
+      <div class="dots" id="dots" aria-label="Steps"></div>
+      <p class="cap" id="cap" aria-live="polite"></p>
+      <div class="ctrl">
+        <button id="back" aria-label="Previous step">Back</button>
+        <button id="play">Play</button>
+        <button id="next" aria-label="Next step">Next</button>
+        <button id="restart">Restart</button>
+        <button id="flip" aria-pressed="false">Flip side</button>
+        <button id="big" aria-pressed="false" class="deskonly">Big court</button>
+        <button id="link">Copy link</button>
+        <div class="speed">Speed
+          <button data-s="0.5" aria-pressed="false">Slow</button>
+          <button data-s="1" aria-pressed="true">Normal</button>
+        </div>
+      </div>
+      <div class="key">
+        <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#14284b"/></svg>Offense</span>
+        <span><svg width="30" height="10"><line x1="2" y1="5" x2="28" y2="5" stroke="#1f63a8" stroke-width="3"/></svg>Player moves</span>
+        <span><svg width="30" height="10"><line x1="2" y1="5" x2="28" y2="5" stroke="#c8283a" stroke-width="3" stroke-dasharray="5 4"/></svg>Pass</span>
+        <span><svg width="34" height="16"><polyline points="2,4 17,13 32,4" fill="none" stroke="#c8283a" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="17" cy="12" r="3" fill="none" stroke="#c8283a" stroke-width="1.6"/></svg>Bounce pass</span>
+        <span><svg width="30" height="14"><line x1="2" y1="7" x2="24" y2="7" stroke="#1f63a8" stroke-width="3"/><line x1="25" y1="1" x2="25" y2="13" stroke="#14284b" stroke-width="4"/></svg>Screen</span>
+      </div>
+    </section>
+    <aside class="side">
+      <details id="stepbox" open><summary><h2 id="playname"></h2><span class="cnt" id="stepcount"></span></summary>
+      <ol id="steps"></ol></details>
+      <p class="note">Keys: space to play or pause, left and right arrows to step. Use Flip side to see every action mirrored.</p>
+    </aside>
+  </div>
+  <section class="quiz" aria-labelledby="qh">
+    <h2 id="qh">Read check</h2>
+    <p class="sub">What’s the read? Answer, then watch it run.</p>
+    <div class="qcard" id="quiz"></div>
+  </section>
+  <section class="rules" aria-labelledby="rh">
+    <h2 id="rh">The rules</h2>
+    <p class="sub">Every player knows these. Tap Watch to see one run.</p>
+    <div class="rgrid" id="rules"></div>
+  </section>
+</main>
+<script>
+{
+const S={top:[250,298],rw:[425,230],lw:[75,230],rc:[468,58],lc:[32,58]};
+const RIM=[250,66],SCR=[135,235],X3=[105,217];
+// 1 head-hunts X3 (inside of 3, nearer the arc); 3 curls tight around the screener's hip to the rim
+const CURL=[[80,252],[92,268],[112,277],[136,274],[156,262],[168,242],[178,212],[204,160],[230,112],RIM];
+const HOME={1:S.top,2:S.rw,3:S.lw,4:S.rc,5:S.lc};
+const home={title:'Home spots',text:'Top, two wings, two corners. Everyone starts outside the arc; ball at the top.'};
+const homeX={title:'Home spots',text:'Top, two wings, two corners. Ball at the top. X3 guards 3 from the inside, closer to the three-point line.'};
+const PLAYS=[
+ {id:'cut',group:'Pass and move',name:'Point to wing (cut)',steps:[home,
+  {title:'Pass',text:'1 passes to 2 on the right wing.',pass:[1,2]},
+  {title:'Cut',text:'1 cuts hard to the rim and shows hands.',moves:{1:[RIM]}},
+  {title:'Option: hit the cutter',text:'If 1 is open, 2 hits him with a bounce pass. Wing passes to cutters are bounce passes.',opt:[2,1],bounce:1},
+  {title:'Fill the vacancy',text:'3 fills the top. 5 lifts to the left wing.',moves:{3:[S.top],5:[S.lw]}},
+  {title:'Exit and reset',text:'No pass? 1 exits to the open corner. All five spots are full again.',moves:{1:[S.lc]}}]},
+ {id:'screen',group:'Pass and move',name:'Point to wing (screen away)',def:{X3},steps:[homeX,
+  {title:'Pass',text:'1 passes to 2 on the right wing.',pass:[1,2]},
+  {title:'Head-hunt the screen',text:'1 goes away from the pass and head-hunts X3, setting a stationary screen right on 3\u2019s defender.',moves:{1:[SCR]},screen:1},
+  {title:'Wait for it',text:'3 waits until the screen is set. Leaving early lets X3 slip through.',slow:2.2},
+  {title:'Curl to the basket',text:'3 runs X3 into the screen and curls tight around 1, shoulder to shoulder, to the basket. X3 is stuck.',moves:{3:CURL},slow:1.6},
+  {title:'Option: hit the cutter',text:'If 3 is open on the curl, 2 hits him with a bounce pass.',opt:[2,3],bounce:1},
+  {title:'Refill the point and wing',text:'1 opens to the ball and fills the point. 5 rotates up from the corner to the left wing.',moves:{1:[S.top],5:[S.lw]}},
+  {title:'Fill the corner',text:'No pass? 3 exits to the open left corner. All five spots are full again.',moves:{3:[S.lc],X3:[[64,84]]}}]}
+ ,{id:'w2c',group:'Pass and move',name:'Wing to corner (cut through)',holder:2,steps:[
+  {title:'Ball on the wing',text:'2 has it on the right wing.'},
+  {title:'Pass to the corner',text:'2 passes down to 4 in the corner.',pass:[2,4]},
+  {title:'Basket cut through',text:'2 basket cuts hard to the rim, shows hands, and keeps going through.',moves:{2:[[342,104],RIM]}},
+  {title:'Option: hit the cutter',text:'If 2 is open, 4 hits him from the corner.',opt:[4,2]},
+  {title:'Everyone fills',text:'1 fills the right wing, 3 fills the point, 5 lifts to the left wing.',moves:{1:[S.rw],3:[S.top],5:[S.lw]}},
+  {title:'Cutter exits',text:'No pass? 2 exits to the open left corner. All five spots are full again.',moves:{2:[S.lc]}}]}
+ ,{id:'w2p',group:'Pass and move',name:'Wing to point (step back)',holder:2,steps:[
+  {title:'Ball on the wing',text:'2 has it on the right wing.'},
+  {title:'Pass to the point',text:'2 passes to 1 at the point.',pass:[2,1]},
+  {title:'Step back',text:'2 takes a step back off the arc, pulling his defender away and opening the lane for a point drive.',moves:{2:[[446,254]]}},
+  {title:'Point attacks',text:'1 has room to drive the gap. Paint touch rules take over if he gets there.',moves:{1:[[262,196]]}},
+  {title:'Back in the set',text:'No drive? 1 brings it back out and 2 steps back up. We\u2019re in our original set.',moves:{1:[S.top],2:[S.rw]}}]}
+ ,{id:'c2w',group:'Pass and move',name:'Corner to wing (step back)',holder:4,steps:[
+  {title:'Ball in the corner',text:'4 has it in the right corner.'},
+  {title:'Pass to the wing',text:'4 passes up to 2 on the wing.',pass:[4,2]},
+  {title:'Step back',text:'4 takes a step back toward the baseline. It pulls his defender away and opens the gap for a drive.',moves:{4:[[478,32]]}},
+  {title:'Wing attacks',text:'2 has room to drive middle. Paint touch rules take over if he gets there.',moves:{2:[[340,166]]}},
+  {title:'Back in the set',text:'No drive? 2 brings it back out and 4 returns to the corner. We\u2019re in our original set.',moves:{2:[S.rw],4:[S.rc]}}]}
+ ,{id:'skip',group:'Skips',name:'Skip: wing to wing (point cuts)',holder:2,steps:[
+  {title:'Ball on the wing',text:'On a skip, read where the ball ends up compared to where it started.'},
+  {title:'Skip pass',text:'2 skips it over the top to 3 on the far wing.',pass:[2,3]},
+  {title:'Point cuts',text:'Wing to wing means the point is the man in between, so 1 makes a hard basket cut.',moves:{1:[RIM]}},
+  {title:'Option: hit the cutter',text:'If 1 is open, 3 hits him with a bounce pass.',opt:[3,1],bounce:1},
+  {title:'Fill the vacancy',text:'2 fills the point and 4 fills up to the right wing.',moves:{2:[S.top],4:[S.rw]}},
+  {title:'Cutter exits',text:'No pass? 1 exits underneath to the open right corner. All five spots are full again.',moves:{1:[[330,64],S.rc]}}]}
+ ,{id:'skip2',group:'Skips',name:'Skip: wing to far corner (wing cuts)',holder:2,steps:[
+  {title:'Ball on the wing',text:'Read where the ball ends up compared to where it started.'},
+  {title:'Skip pass',text:'2 skips it over the top to 5 in the far corner.',pass:[2,5]},
+  {title:'Wing cuts through',text:'The ball ended in the corner, so run it like a wing-to-corner pass: 3, the wing above it, makes a hard basket cut through.',moves:{3:[[150,150],RIM]}},
+  {title:'Option: hit the cutter',text:'If 3 is open, 5 hits him from the corner.',opt:[5,3]},
+  {title:'Everyone fills',text:'1 fills the left wing, 2 fills the point and 4 fills up to the right wing.',moves:{1:[S.lw],2:[S.top],4:[S.rw]}},
+  {title:'Cutter exits',text:'No pass? 3 clears underneath to the open right corner. All five spots are full again.',moves:{3:[[330,64],S.rc]}}]}
+ ,{id:'skip3',group:'Skips',name:'Skip: corner to far wing (point cuts)',holder:4,steps:[
+  {title:'Ball in the corner',text:'Read where the ball ends up compared to where it started.'},
+  {title:'Skip pass',text:'4 skips it from the corner across to 3 on the far wing.',pass:[4,3]},
+  {title:'Point cuts',text:'The ball ended on the wing, so run it like a point-to-wing pass: 1 makes a hard basket cut.',moves:{1:[RIM]}},
+  {title:'Option: hit the cutter',text:'If 1 is open, 3 hits him with a bounce pass.',opt:[3,1],bounce:1},
+  {title:'Fill the vacancy',text:'2 fills the point and 4 lifts to the right wing.',moves:{2:[S.top],4:[S.rw]}},
+  {title:'Cutter exits',text:'No pass? 1 exits underneath to the open right corner. All five spots are full again.',moves:{1:[[330,64],S.rc]}}]}
+ ,{id:'chop',name:'Chop (dribble at)',steps:[home,
+  {title:'Dribble at',text:'Chop is a call, or a read any time the point dribbles at you. 1 dribbles at 2 on the right wing.',moves:{1:[[348,266]]}},
+  {title:'Wing cuts through',text:'2 cuts hard through to the basket and opens up to the ball, looking for space. The wing he vacates is now a gap 1 can attack (see Driving rules).',moves:{2:[[346,96],[232,72]]},slow:1.2},
+  {title:'Option: hit the cutter',text:'If 2 finds space, 1 hits him off the dribble.',opt:[1,2]},
+  {title:'Clear and fill',text:'No pass? 2 fills the opposite corner. 5 lifts to the left wing and 3 rotates to the point.',moves:{2:[S.lc],5:[S.lw],3:[S.top]},slow:1.2},
+  {title:'Corner comes for the handoff',text:'1 dribbles in and plants, almost like a screen, as 4 lifts hard from the corner to meet him.',moves:{1:[[384,246]],4:[[456,140],[420,212]]},screen:1},
+  {title:'Dribble handoff',text:'1 hands the ball to 4 and stays planted.',pass:[1,4],dho:1},
+  {title:'Curl off the high side',text:'4 uses 1 like a screen, comes off his high side tight and curls downhill toward the rim.',moves:{4:[[414,240],[404,266],[384,280],[362,276],[346,258],[334,226],[312,172],[284,122]]},slow:1.2},
+  {title:'Fill behind',text:'Once 4 is gone, 1 releases and fills the right corner.',moves:{1:[S.rc]}}]}
+ ,{id:'yoyo',name:'Yoyo (wing denied)',def:{X2:[396,246],X4:[448,86]},steps:[
+  {title:'Wing denied',text:'X2 is in the passing lane, so the point-to-wing pass isn\u2019t there. Yoyo can be called any time, but this is the trigger.'},
+  {title:'Drop and walk him in',text:'2 drops hard to the corner and takes X2 with him. 4 walks X4 in toward the elbow.',moves:{2:[[450,140],S.rc],X2:[[430,140],[432,92]],4:[[372,150]],X4:[[398,128]]},slow:1.2},
+  {title:'L cut to the wing',text:'4 plants and makes a sharp L cut out to the wing, hands ready. No passive cuts or fills.',moves:{4:[S.rw],X4:[[358,184]]},slow:.8},
+  {title:'Pass to the new wing',text:'1 hits 4 on the wing.',pass:[1,4]},
+  {title:'Point cuts',text:'1 never stands: he cuts hard to the rim and shows hands. (Screen away is the other option.)',moves:{1:[RIM]}},
+  {title:'Option: hit the cutter',text:'If 1 is open, 4 hits him from the wing with a bounce pass.',opt:[4,1],bounce:1},
+  {title:'Fill the vacancy',text:'3 fills the top. 5 lifts to the left wing.',moves:{3:[S.top],5:[S.lw]}},
+  {title:'Exit and reset',text:'No pass? 1 exits to the open left corner. All five spots are full again.',moves:{1:[S.lc]}}]}
+ ,{id:'low',group:'Cutting rules',name:'Low paint touch: dive',holder:2,steps:[
+  {title:'Ball on the wing',text:'A paint touch can come from anywhere, off a pass or a drive, but the read is always the same: how deep is the touch?'},
+  {title:'Low paint touch',text:'2 drives baseline and touches the paint low, next to the block. 4 drifts up from the corner to the wing, clearing the baseline and opening a kick-out window behind the drive. 5 holds low on the weak side.',moves:{2:[[450,140],[326,70]],4:[[480,150],S.rw]}},
+  {title:'Opposite wing dives',text:'Low touch: 3 dives to the front of the rim, hands up, looking for the ball. 1 fills behind to the left wing.',moves:{3:[[148,160],[214,80]],1:[S.lw]}},
+  {title:'Bounce pass to the cutter',text:'2 hits 3 diving with a bounce pass. Wing passes to cutters are bounce passes. No pass? 3 must vacate the paint right away and fill an open spot.',pass:[2,3],bounce:1}]}
+ ,{id:'high',group:'Cutting rules',name:'High paint touch: backdoor',holder:2,def:{X5:[66,94]},steps:[
+  {title:'Ball on the wing',text:'A paint touch can come from anywhere, off a pass or a drive, but the read is always the same: how deep is the touch?'},
+  {title:'High paint touch',text:'2 drives middle and touches the paint high, in front of the basket. X5 steps up out of the corner to help. 4 holds the deep corner, so X4 has to choose between the layup and an open corner three. 1 slides behind the drive to the right wing.',moves:{2:[[356,232],[266,150]],X5:[[176,124]],1:[S.rw]}},
+  {title:'Backdoor from the corner',text:'High touch: 5 cuts backdoor behind X5 and runs the baseline to the rim. 3 drops down to fill the corner behind him.',moves:{5:[[100,30],[204,46]],3:[S.lc]},slow:1.1},
+  {title:'Bounce pass to the cutter',text:'2 hits 5 behind the help with a bounce pass for the layup. No pass? 5 must vacate the paint right away and fill an open spot.',pass:[2,5],bounce:1}]}
+ ,{id:'denied',group:'Cutting rules',name:'Wing denied: backdoor',def:{X2:[396,246]},steps:[
+  {title:'Wing denied',text:'X2 jumps the passing lane. Rule: if you\u2019re denied and the ball looks at you, go backdoor. Yoyo is the other answer.'},
+  {title:'Plant and backdoor',text:'2 takes one step up, plants on the outside foot and cuts behind X2 to the rim. Once you cut, finish the cut.',moves:{2:[[438,198],[330,96],[266,72]],X2:[[404,232]]},slow:1.1},
+  {title:'Hit the cutter',text:'1 hits 2 for the layup. No pass? 2 exits to the open corner and the spots refill.',pass:[1,2]}]}
+ ,{id:'vgap',group:'Driving rules',name:'Attack the vacated gap',steps:[
+  {title:'The goal',text:'THE GOAL is paint touches and ball reversals that create gaps, driving lanes and open shots. Every cut, fill and step back empties a gap. Attacking it is one of only two times you should ever be dribbling.'},
+  {title:'A cut vacates',text:'Any cut works. Here 2 makes a hard basket cut, then clears underneath to the far side, and the right wing is empty.',moves:{2:[[334,86],[262,60],[184,70],[140,104]]},slow:1.1},
+  {title:'Attack the gap',text:'1 sees the empty space and drives the vacated gap downhill, a high paint touch. 4 fills up to the wing behind the cut to keep the spacing.',moves:{1:[[340,232],[282,100]],4:[S.rw]}},
+  {title:'High drive: low man cuts',text:'Cutting rules apply to every drive. The drive came high, so the low man, 5 in the opposite corner, cuts backdoor along the baseline. 2 fills the corner behind him.',moves:{5:[[100,30],[204,46]],2:[S.lc]},delay:{2:.35},slow:1.1},
+  {title:'Option: hit the cutter',text:'If 5 is open, 1 drops it off for the layup.',opt:[1,5]},
+  {title:'Finish, two feet or vacate',text:'Rim open? 1 finishes. Help comes? Two feet and find the next drive, the cutter or the shooter. No pass? 5 vacates to the wing and 3 fills the point.',moves:{5:[S.lw],3:[S.top]},slow:1.2}]}
+ ,{id:'gap',group:'Driving rules',name:'Attack the vacated gap (off chop)',def:{X5:[64,98]},steps:[
+  {title:'Home spots',text:'Any cut vacates a gap to drive. This one comes off chop: a call, or any time the point dribbles at a wing.'},
+  {title:'Dribble at',text:'1 dribbles at 2 on the right wing. That\u2019s the chop trigger.',moves:{1:[[340,268]]}},
+  {title:'Wing cuts through',text:'Chop rule: 2 cuts hard to the near-side block, then flattens out across the lane to the far side. The right wing is now vacated, and that empty space is the gap.',moves:{2:[[344,80],[290,68],[210,70],[150,90]]},slow:1.1},
+  {title:'Attack the gap',text:'Instead of the handoff, 1 turns the corner into the vacated gap and drives downhill. 4 lifts to fill behind. X5 creeps up off 5 to watch the drive.',moves:{1:[[384,214],[284,98]],4:[S.rw],X5:[[64,96]]}},
+  {title:'Back screen',text:'2 sets a back screen on X5, 5\u2019s man, square to the baseline and angled the way 5 wants X5 to go: away from the rim.',moves:{2:[[146,90],[106,90]]},screen:2,slow:1.1},
+  {title:'Five goes backdoor',text:'The drive came high, so the low man cuts: 5 cuts backdoor along the baseline behind the screen. X5 can\u2019t follow.',moves:{5:[[84,34],[200,46]]}},
+  {title:'Option: layup',text:'If 5 is open, 1 hits him for the layup.',opt:[1,5]},
+  {title:'Four relocates',text:'4 relocates from the wing down to the corner, ready to shoot. 3 watches 4 and, as he goes down, rotates over the top to fill the right wing.',moves:{4:[S.rc],3:[[150,286],S.top,S.rw]},delay:{3:.25},slow:1.4},
+  {title:'Kick and shoot',text:'1 kicks it out to 4 in the corner, who catches ready and shoots.',pass:[1,4]}]}
+ ,{id:'space',group:'Driving rules',name:'Wing to corner: drive the space',holder:2,def:{X5:[64,98]},steps:[
+  {title:'Ball on the wing',text:'Any cut vacates a gap to drive. Here it\u2019s the wing-to-corner cut through.'},
+  {title:'Pass to the corner',text:'2 passes down to 4 in the corner.',pass:[2,4]},
+  {title:'Cut through',text:'2 basket cuts and keeps going through to the far side. The right wing is now vacated.',moves:{2:[[340,96],[262,60],[188,70],[118,120]]},slow:1.1},
+  {title:'Drive the space',text:'4 drives up out of the corner into the vacated space and turns middle for a high paint touch. 1 slides over to fill behind. X5 steps up to help.',moves:{4:[[446,176],[384,196],[292,142]],1:[S.rw],X5:[[184,116]]},slow:1.2},
+  {title:'Backdoor cutter',text:'The drive came high, so the low man cuts: 5 cuts backdoor behind X5 and runs the baseline. 2 fills the corner behind him.',moves:{5:[[100,30],[204,46]],2:[S.lc]},delay:{2:.35},slow:1.1},
+  {title:'Layup',text:'4 drops it off to 5 for the layup.',pass:[4,5]}]}
+ ,{id:'kick',group:'Driving rules',name:'Two feet, kick, next drive',holder:2,def:{X2:[402,207]},steps:[
+  {title:'Ball on the wing',text:'2 has it on the right wing. X2 guards him.'},
+  {title:'Pass to the point',text:'2 passes to 1 at the point.',pass:[2,1]},
+  {title:'Create space',text:'2 takes a step back off the arc. The gap between the point and the wing opens up.',moves:{2:[[446,254]],X2:[[416,226]]}},
+  {title:'Paint touch on two feet',text:'1 attacks the gap and jump stops on two feet in the paint, a high touch. X2 steps in to help. High drive, so the low man, 5, cuts backdoor along the baseline.',moves:{1:[[300,232],[278,152]],X2:[[350,180]],5:[[100,30],[204,46]]},delay:{5:.3},stop:1},
+  {title:'Kick to the shooter',text:'X2 helped, so 2 is open. 1 kicks it out to him.',pass:[1,2]},
+  {title:'Shoot or drive the closeout',text:'Open? Shoot it. X2 flies out? 2 rips past and makes the next drive, a low paint touch. Low drive, so the 45, 3, waits a beat, then dives. 5 and 1 vacate the paint to the corner and the point. 4 drifts up to the wing to clear the baseline.',moves:{X2:[[424,234]],2:[[462,176],[328,74]],3:[[148,160],[214,80]],1:[[236,214],S.top],5:[[120,40],S.lc],4:[[486,150],S.rw]},delay:{3:.4},slow:1.2}]}
+ ,{id:'doubt',group:'Cutting rules',name:'When in doubt, step out',steps:[
+  {title:'Not sure?',text:'When in doubt, step out. 2 isn\u2019t sure what the read is.'},
+  {title:'Step out',text:'2 takes a step out, away from the arc, giving the point room.',moves:{2:[[446,254]]}},
+  {title:'Wait a beat',text:'2 waits a beat to see if 1 drives. If he does, the drive rules take over.',slow:2},
+  {title:'Cut through',text:'No drive, so 2 makes a hard basket cut through. (Yoyo is the other answer.)',moves:{2:[[344,90],[262,62],[188,72],[140,108]]},slow:1.1},
+  {title:'Fill',text:'4 fills up to the wing behind the cut, and 2 clears underneath toward the far side.',moves:{4:[S.rw]}}]}
+ ,{id:'getover',group:'Get action',name:'Get: over (turn the corner)',home:{1:S.lw,5:S.top,3:S.rw,4:S.rc,2:S.lc},holder:1,def:{X1:[104,210],X5:[250,262]},steps:[
+  {title:'Big on the point',text:'5 has ended up at the point (or we have a matchup to exploit). That\u2019s a get: one action, three reads.'},
+  {title:'Pass',text:'1 passes to 5 at the point.',pass:[1,5]},
+  {title:'Chase it',text:'1 sprints over the top after his pass to get it back. X1 trails him over the top. 2 rises halfway up from the corner and reads.',moves:{1:[[150,302],[222,326],[262,318]],X1:[[140,284],[204,318]],2:[[46,146]]},delay:{2:.3},slow:1.1},
+  {title:'Handoff',text:'5 hands it to 1.',pass:[5,1],dho:1},
+  {title:'Read 1: turn the corner',text:'X1 trailed over the top, so 1 turns the corner and gets downhill. 5 rolls hard to the rim. Middle drive: 3 holds the right wing as the kick-out and 4 holds the deep corner. The drive goes away from 2, so he fills high to the left wing.',moves:{1:[[290,262],[272,180],[264,108]],5:[[214,206],[222,92]],X1:[[262,322]],X5:[[322,236]],2:[S.lw]},delay:{5:.2,2:.5},slow:1.1},
+  {title:'Option: hit the roller',text:'If X5 steps up to stop the ball, 1 hits 5 rolling to the rim.',opt:[1,5]}]}
+ ,{id:'getunder',group:'Get action',name:'Get: under (shoot or twist)',home:{1:S.lw,5:S.top,3:S.rw,4:S.rc,2:S.lc},holder:1,def:{X1:[104,210],X5:[250,262]},steps:[
+  {title:'Big on the point',text:'5 has ended up at the point (or we have a matchup to exploit). That\u2019s a get: one action, three reads.'},
+  {title:'Pass',text:'1 passes to 5 at the point.',pass:[1,5]},
+  {title:'Chase it',text:'1 sprints over the top to get it back. X1 cheats under the handoff instead of chasing. 2 rises halfway up from the corner and reads.',moves:{1:[[150,302],[222,326],[262,318]],X1:[[220,236],[316,254]],2:[[46,146]]},delay:{2:.3},slow:1.1},
+  {title:'Handoff',text:'5 hands it to 1.',pass:[5,1],dho:1},
+  {title:'Read 2: shoot it',text:'X1 went under, so there\u2019s space behind the handoff. A shooter rises up right here.'},
+  {title:'Or twist it',text:'Not a shooter? 5 turns and re-screens on the other side to force X1 over.',moves:{5:[[284,276]]},screen:5},
+  {title:'Downhill off the twist',text:'1 comes back off the re-screen and gets downhill. 5 rolls to the rim. The drive is coming at 2, so he fills low, back to the corner, out of the way. 3 lifts to the point to fill behind.',moves:{1:[[214,322],[184,262],[212,140]],5:[[268,190],[262,90]],3:[[360,290],S.top],2:[S.lc]},delay:{5:.25,3:.4},slow:1.2}]}
+ ,{id:'getblitz',group:'Get action',name:'Get: blitz (keep)',home:{1:S.lw,5:S.top,3:S.rw,4:S.rc,2:S.lc},holder:1,def:{X1:[104,210],X5:[250,262]},steps:[
+  {title:'Big on the point',text:'5 has ended up at the point (or we have a matchup to exploit). That\u2019s a get: one action, three reads.'},
+  {title:'Pass',text:'1 passes to 5 at the point.',pass:[1,5]},
+  {title:'Chase it',text:'1 sprints over the top to get it back. X1 chases and X5 jumps out high to blow up the handoff. 2 rises halfway up from the corner and reads.',moves:{1:[[150,302],[222,326],[262,318]],X1:[[140,284],[204,318]],X5:[[232,300]],2:[[46,146]]},delay:{2:.3},slow:1.1},
+  {title:'Read 3: keep it',text:'5 can\u2019t see his man over his inside shoulder, so X5 is overplaying. 5 keeps it instead of handing off.'},
+  {title:'Big goes downhill',text:'5 drives the open lane downhill. 1 fills the right slot behind him. 2 reads the keep and fills high to the left wing. 3 holds the right wing and 4 holds the deep corner.',moves:{5:[[262,210],[258,100]],1:[[340,300]],2:[S.lw]},delay:{2:.3}}]}
+];
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let play=PLAYS[0],snaps=[],cur=0,t=1,playing=false,once=false,hold=0,speed=1,last=0;
+
+const pl={};
+for(const n of [1,2,3,4,5]){
+  const g=document.createElementNS(NS,'g');
+  g.innerHTML=`<circle r="16" fill="#14284b" stroke="#fff" stroke-width="2.5"/><text text-anchor="middle" dy="6" fill="#fff" font-family="Barlow,sans-serif" font-weight="700" font-size="17">${n}</text>`;
+  $('players').appendChild(g);pl[n]=g;
+}
+for(const n of ['X1','X2','X3','X4','X5']){const g=document.createElementNS(NS,'g');
+ g.innerHTML=`<circle r="16" fill="#fff" stroke="#c8283a" stroke-width="2.5"/><text text-anchor="middle" dy="5" fill="#c8283a" font-family="Barlow,sans-serif" font-weight="700" font-size="14">${n}</text>`;
+ $('players').prepend(g);pl[n]=g;}
+function build(){
+  snaps=[];let pos={...(play.home||(flip?mir(HOME):HOME)),...(play.def||{})},holder=play.holder||1;
+  for(const n of ['X1','X2','X3','X4','X5'])pl[n].style.display=play.def&&play.def[n]?'':'none';
+  for(const s of play.steps){
+    snaps.push({pos:{...pos},holder});
+    if(s.moves)for(const p in s.moves)pos[p]=s.moves[p].at(-1);
+    if(s.pass)holder=s.pass[1];
+  }
+  snaps.push({pos:{...pos},holder});
+}
+function along(pts,t){
+  const seg=[];let L=0;
+  for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
+  let d=t*L;
+  for(let i=0;i<seg.length;i++){
+    if(d<=seg[i]||i===seg.length-1){const k=seg[i]?Math.min(d/seg[i],1):1;const a=pts[i],b=pts[i+1];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
+    d-=seg[i];
+  }
+  return pts.at(-1);
+}
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+function shorten(a,b,r){const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[b[0]-(b[0]-a[0])*r/d,b[1]-(b[1]-a[1])*r/d]}
+function bpt(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[(a[0]+b[0])/2-dy/L*16,(a[1]+b[1])/2+dx/L*16]}
+function trails(){
+  let h='';const scr=[];
+  play.steps.forEach((s,i)=>{
+    if(i>cur)return;
+    const op=i===cur?1:.28,sn=snaps[i];
+    const pp=s.pass||s.opt;
+    if(pp&&!s.dho){
+      const a=sn.pos[pp[0]],b=sn.pos[pp[1]],e=shorten(a,b,20),st=shorten(b,a,14);
+      if(s.bounce){const m=bpt(a,b);
+        h+=`<polyline points="${st} ${m} ${e}" fill="none" stroke="#c8283a" stroke-width="3" stroke-dasharray="9 7" stroke-linejoin="round" marker-end="url(#ah-red)" opacity="${op}"/><circle cx="${m[0]}" cy="${m[1]}" r="4.5" fill="none" stroke="#c8283a" stroke-width="2" opacity="${op}"/>`}
+      else h+=`<line x1="${st[0]}" y1="${st[1]}" x2="${e[0]}" y2="${e[1]}" stroke="#c8283a" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ah-red)" opacity="${op}"/>`;
+    }
+    if(s.moves)for(const p in s.moves){
+      const pts=[sn.pos[p],...s.moves[p]],end=pts.at(-1),prev=pts.at(-2);
+      if(Math.hypot(end[0]-prev[0],end[1]-prev[1])<30)continue;
+      const isScr=s.screen==p,e=shorten(prev,end,21);
+      const q=[...pts.slice(0,-1),e];
+      let d='M'+q[0].join(' ');
+      if(q.length<3)d+=' L'+q[1].join(' ');
+      else for(let j=0;j<q.length-1;j++){ // Catmull-Rom smoothing for curved cuts
+        const a=q[j-1]||q[j],b=q[j],c=q[j+1],n=q[j+2]||c;
+        d+=` C${b[0]+(c[0]-a[0])/6} ${b[1]+(c[1]-a[1])/6} ${c[0]-(n[0]-b[0])/6} ${c[1]-(n[1]-b[1])/6} ${c[0]} ${c[1]}`;
+      }
+      const def=p[0]==='X',col=def?'#c8283a':'#1f63a8';
+      h+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${def?2:3}" stroke-linejoin="round" stroke-linecap="round" ${isScr?'':`marker-end="url(#ah-${def?'red':'blue'})"`} opacity="${def?op*.7:op}"/>`;
+      if(isScr){const dx=end[0]-prev[0],dy=end[1]-prev[1],m=Math.hypot(dx,dy),ux=dx/m,uy=dy/m,cx=end[0]+ux*22,cy=end[1]+uy*22,nx=-uy*14,ny=ux*14;
+        scr.push(`<line x1="${cx+nx}" y1="${cy+ny}" x2="${cx-nx}" y2="${cy-ny}" stroke="#14284b" stroke-width="5" stroke-linecap="round"/>`)}
+    }
+    if(s.optMoves)for(const p in s.optMoves){
+      const a=sn.pos[p],end=s.optMoves[p].at(-1),e=shorten(a,end,21),dx=end[0]-a[0],dy=end[1]-a[1],m=Math.hypot(dx,dy),ux=dx/m,uy=dy/m,cx=end[0]+ux*22,cy=end[1]+uy*22,nx=-uy*14,ny=ux*14;
+      h+=`<g opacity="${op}"><line x1="${a[0]}" y1="${a[1]}" x2="${e[0]}" y2="${e[1]}" stroke="#1f63a8" stroke-width="3" stroke-dasharray="3 5" stroke-linecap="round"/><line x1="${cx+nx}" y1="${cy+ny}" x2="${cx-nx}" y2="${cy-ny}" stroke="#14284b" stroke-width="5" stroke-linecap="round"/></g>`}
+    if(s.stop){const q=snaps[i+1].pos[s.stop];h+=`<g opacity="${op}"><rect x="${q[0]-24}" y="${q[1]+19}" width="48" height="18" rx="9" fill="#c8283a"/><text x="${q[0]}" y="${q[1]+32}" text-anchor="middle" fill="#fff" font-family="Barlow,sans-serif" font-weight="700" font-size="11.5">2 feet</text></g>`}
+  });
+  $('trails').innerHTML=h;
+  $('screens').innerHTML=scr.join(''); // drawn above players so the screen bar stays visible
+  const s=play.steps[cur],held=play.steps.some((x,i)=>i<cur&&x.screen&&!(play.steps.slice(i+1,cur+1).some(y=>y.moves&&y.moves[x.screen])));
+  $('screens').style.display=held||s.screen?'':'none';
+}
+function render(){
+  const s=play.steps[cur],sn=snaps[cur],k=ease(t);
+  const pos={...sn.pos};
+  if(s.moves)for(const p in s.moves){const d=(s.delay&&s.delay[p])||0;pos[p]=along([sn.pos[p],...s.moves[p]],ease(Math.max(0,Math.min(1,(t-d)/(1-d)))))}
+  for(const n in pos)pl[n].setAttribute('transform',`translate(${pos[n][0]} ${pos[n][1]})`);
+  const off=p=>[p[0]+13,p[1]-13];
+  let b;
+  let r=7;
+  if(s.pass&&s.bounce){const a=off(pos[s.pass[0]]),c=off(pos[s.pass[1]]),m=bpt(a,c);
+    b=k<.5?[a[0]+(m[0]-a[0])*k*2,a[1]+(m[1]-a[1])*k*2]:[m[0]+(c[0]-m[0])*(k*2-1),m[1]+(c[1]-m[1])*(k*2-1)];r=7-2.5*(1-Math.abs(k*2-1))}
+  else if(s.pass){const a=off(pos[s.pass[0]]),c=off(pos[s.pass[1]]);b=[a[0]+(c[0]-a[0])*k,a[1]+(c[1]-a[1])*k-Math.sin(Math.PI*k)*10];r=7+2*Math.sin(Math.PI*k)}
+  else b=off(pos[sn.holder]);
+  $('ball').setAttribute('r',r);
+  const gp=$('gp');
+  if(s.optMoves){const p=Object.keys(s.optMoves)[0],q=along([sn.pos[p],...s.optMoves[p]],ease(Math.min(1,t*2)));
+    gp.style.display=t>0?'':'none';gp.setAttribute('transform',`translate(${q[0]} ${q[1]})`);gp.querySelector('text').textContent=p}
+  else gp.style.display='none';
+  const g=$('ghost');
+  if(s.opt){const k=s.optMoves?Math.max(0,Math.min(1,t*2-1)):ease(t);const a=off(pos[s.opt[0]]),c=off(pos[s.opt[1]]);let q;
+    if(s.bounce){const m=bpt(a,c);q=k<.5?[a[0]+(m[0]-a[0])*k*2,a[1]+(m[1]-a[1])*k*2]:[m[0]+(c[0]-m[0])*(k*2-1),m[1]+(c[1]-m[1])*(k*2-1)]}
+    else q=[a[0]+(c[0]-a[0])*k,a[1]+(c[1]-a[1])*k-Math.sin(Math.PI*k)*10];
+    g.style.display=k>0&&k<1?'':'none';g.setAttribute('cx',q[0]);g.setAttribute('cy',q[1])}
+  else g.style.display='none';
+  $('ball').setAttribute('cx',b[0]);$('ball').setAttribute('cy',b[1]);
+}
+function setStep(i,animate){
+  cur=Math.max(0,Math.min(i,play.steps.length-1));
+  t=animate&&!reduce?0:1;hold=0;
+  const s=play.steps[cur];
+  $('cap').innerHTML='';const bb=document.createElement('b');bb.textContent=s.title;$('cap').append(bb,s.text);
+  [...$('steps').querySelectorAll('button')].forEach((el,j)=>{el.classList.toggle('on',j===cur);el.classList.toggle('done',j<cur);el.setAttribute('aria-current',j===cur?'step':'false')});
+  [...$('dots').children].forEach((el,j)=>{el.classList.toggle('on',j===cur);el.classList.toggle('done',j<cur)});
+  trails();render();
+}
+function dur(s){return (s.optMoves?2000:s.pass||s.opt?1000:s.moves?1700:600)*(s.slow||1)/speed}
+function setPlaying(v){playing=v;$('play').textContent=v?'Pause':'Play'}
+let flip=false;
+const mir=o=>Array.isArray(o)?(o.length===2&&typeof o[0]==='number'?[500-o[0],o[1]]:o.map(mir)):(o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,k==='text'||k==='title'||k==='name'?swapLR(v):k==='pass'||k==='opt'||k==='delay'?v:mir(v)])):o);
+const swapLR=t=>typeof t==='string'?t.replace(/\b(left|right|Left|Right)\b/g,w=>({left:'right',right:'left',Left:'Right',Right:'Left'})[w]):t;
+function loadPlay(p){
+  play=flip?mir(p):p;build();
+  $('dots').innerHTML=play.steps.map((st,j)=>`<button aria-label="Step ${j+1}: ${st.title.replace(/"/g,'')}"></button>`).join('');
+  [...$('dots').children].forEach((el,j)=>el.onclick=()=>{once=!playing;setStep(j,true)});
+  try{if(location.hash!=='#'+p.id)history.replaceState(null,'','#'+p.id)}catch(e){}
+  $('playname').textContent=p.name;$('stepcount').textContent=play.steps.length+' steps';
+  $('steps').innerHTML=play.steps.map(s=>`<li><button><strong>${s.title}</strong>${s.text}</button></li>`).join('');
+  [...$('steps').querySelectorAll('button')].forEach((el,j)=>el.onclick=()=>{once=!playing;setStep(j,true)});
+  [...$('tabs').querySelectorAll('[data-id]')].forEach(el=>el.setAttribute('aria-selected',el.dataset.id===p.id));
+  const grp=p.group||'Actions';
+  $('tabs').querySelectorAll('details').forEach(d=>{const on=d.dataset.g===grp;d.querySelector('.cur').textContent=on?'\u25CF '+p.name:'';if(on&&!isMob)d.open=true});
+  setStep(0,false);
+}
+const isMob=matchMedia('(max-width:760px)').matches;
+const GROUPS=['Pass and move','Skips','Actions','Cutting rules','Driving rules','Get action'];
+const NOTES={Skips:'Play off where the ball ends up, not where it is skipped from.'};
+$('tabs').innerHTML=GROUPS.map((g,i)=>{const ps=PLAYS.filter(p=>(p.group||'Actions')===g);return `<details class="tg" data-g="${g}"${i||isMob?'':' open'}><summary><span class="tl">${g}</span><span class="cnt">${ps.length} ${ps.length>1?'plays':'play'}</span><span class="cur"></span></summary><div class="tb" role="tablist" aria-label="${g}">${NOTES[g]?`<span class="tn">${NOTES[g]}</span>`:''}${ps.map(p=>`<button role="tab" data-id="${p.id}">${p.name}</button>`).join('')}</div></details>`}).join('');
+[...$('tabs').querySelectorAll('[data-id]')].forEach(el=>el.onclick=()=>{loadPlay(PLAYS.find(p=>p.id===el.dataset.id));setPlaying(true);
+  if(matchMedia('(max-width:760px)').matches){el.closest('details').open=false;document.querySelector('.court').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}});
+$('play').onclick=()=>{
+  if(!playing&&cur===play.steps.length-1&&t>=1)setStep(0,false);
+  setPlaying(!playing);
+};
+$('next').onclick=()=>{setPlaying(false);if(t<1){t=1;render()}else if(cur<play.steps.length-1){once=true;setStep(cur+1,true)}};
+$('back').onclick=()=>{setPlaying(false);once=true;setStep(cur-1,true)};
+$('flip').onclick=()=>{flip=!flip;$('flip').setAttribute('aria-pressed',flip);loadPlay(PLAYS.find(p=>p.id===play.id));setPlaying(true)};
+$('restart').onclick=()=>{setStep(0,false);setPlaying(true)};
+document.querySelectorAll('.speed button').forEach(el=>el.onclick=()=>{speed=+el.dataset.s;document.querySelectorAll('.speed button').forEach(x=>x.setAttribute('aria-pressed',x===el))});
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('button')&&e.key===' ')return;
+  if(e.key===' '){e.preventDefault();$('play').click()}
+  else if(e.key==='ArrowRight')$('next').click();
+  else if(e.key==='ArrowLeft')$('back').click();
+});
+function tick(now){
+  const dt=Math.min(now-(last||now),60);last=now;
+  if(t<1&&(playing||once)){t=Math.min(1,t+dt/dur(play.steps[cur]));render();if(t>=1)once=false}
+  else if(t>=1&&playing){
+    hold+=dt;
+    const end=cur===play.steps.length-1;
+    if(hold>(end?2200:800)/speed){end?setStep(0,false):setStep(cur+1,true);hold=0}
+  }
+  requestAnimationFrame(tick);
+}
+const RULES=[
+ ['The goal: paint touches and ball reversals','THE GOAL of all our movement is paint touches and ball reversals that create gaps, driving lanes and open shots. Every cut, fill and step back is there to empty a gap. When one opens, attack it: that is one of only two times you should ever be dribbling.',['vgap','gap','space'],1],
+ ['Corners and wings on drives',`<table class="ct"><thead><tr><th>Situation</th><th>Corner action</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>Ball drives middle</td><td>Hold the deep corner</td><td>Corner defender must choose: stop the layup or give up an open corner three.</td></tr>
+<tr><td>Baseline drive, same side</td><td>Drift up to the wing</td><td>Clears the baseline and gives the driver a clean kick-out window behind him.</td></tr>
+<tr><td>Baseline drive, weak side</td><td>Hold or slide slightly up</td><td>Keeps the weak-side helper pinned low so he can\u2019t rotate to the rim.</td></tr>
+<tr><td>Wing player cuts through</td><td>Fill up to the wing</td><td>Replaces the open perimeter spot to keep our spacing.</td></tr></tbody></table>`,['high','low','vgap'],1],
+ ['Spacing','Five spots, everyone a step outside the arc and spread out. Catch above the arc or at the rim, never in between.',['cut']],
+ ['Pass, then move','Point to wing: cut or screen away. Wing to corner: basket cut through and everyone fills. Wing to point or corner to wing: step back to give the drive room, then we\u2019re back in our set.',['cut','screen','w2c','w2p','c2w']],
+ ['Skips','Play off where the ball ends up, not where it is skipped from. Wing to wing: the point cuts. Ends in the far corner: the wing above it cuts through. Corner to far wing: the point cuts.',['skip','skip2','skip3']],
+ ['Fill with pace','Fill toward the ball and sprint out after a cut. No passive cuts or fills.',['cut']],
+ ['Get action','If 4 or 5 ends up on the wing or point, or we have a matchup to exploit: pass to the big and chase it for the handoff. One action, three reads. Defender trails over: turn the corner downhill, big rolls. Goes under: shoot it, or the big twists and re-screens. Blitz: if the big can\u2019t see his man over his inside shoulder, he keeps it and goes downhill.',['getover','getunder','getblitz']],
+ ['When in doubt, step out','Step out, wait a beat to see if a drive is coming, then yoyo or cut through.',['doubt','yoyo']],
+ ['Off-ball screens','Head-hunt the defender on the inside. The cutter waits for the screen, then curls to the basket. Screener pops to fill.',['screen']],
+ ['Denied?','If you\u2019re denied and the ball looks at you, plant and go backdoor. Or run yoyo: wing drops, corner L cuts up.',['denied','yoyo']],
+ ['Dribble at = chop','Point dribbles at you: cut through, open up, fill the opposite corner. Corner comes for the handoff and curls downhill off the high side.',['chop']],
+ ['Paint touch','It can come from anywhere, off a pass or a drive, but the read is the same. Low touch: opposite wing dives. High touch: opposite corner goes backdoor along the baseline. No pass? You must vacate!',['low','high']],
+ ['Hit the cutter','Look for the cutter on every action. Passes from the wing to a cutter are bounce passes: they get under the defender\u2019s hands and land where the cutter can finish.',['cut','screen','low']],
+ ['Driving','Any cut vacates a gap: attack it. Cutting rules apply to every drive: drive comes high, the low man (opposite corner) cuts backdoor; drive comes low, the 45 (opposite wing) dives. Get all the way to the rim, or jump stop on two feet off the paint touch and find the next drive, the cutter or the shooter.',['gap','space','kick']],
+ ['Create, then maintain space','Create it: cut, step back, vacate. Maintain it: refill all five spots, fill behind the driver, and never fill the driving lane.',['gap','kick','low']]
+];
+$('rules').innerHTML=RULES.map(([h,t,ids,goal],i)=>`<details class="rule${goal?(i?' wide':' goal'):''}"${!isMob||(goal&&!i)?' open':''}><summary><h3>${h}</h3></summary>${t.startsWith('<table')?t:`<p>${t}</p>`}<div class="w">${ids.map(id=>`<button data-go="${id}">Watch: ${PLAYS.find(p=>p.id===id).name}</button>`).join('')}</div></details>`).join('');
+$('rules').querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{loadPlay(PLAYS.find(p=>p.id===el.dataset.go));setPlaying(true);$('tabs').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+if(isMob)$('stepbox').open=false;
+$('big').onclick=()=>{const on=document.body.classList.toggle('big');$('big').setAttribute('aria-pressed',on);$('big').textContent=on?'Normal view':'Big court'};
+$('link').onclick=()=>{const u=location.href.split('#')[0]+'#'+play.id;
+  const done=()=>{$('link').textContent='Link copied';$('link').classList.add('ok');setTimeout(()=>{$('link').textContent='Copy link';$('link').classList.remove('ok')},1800)};
+  try{navigator.clipboard.writeText(u).then(done,()=>{$('link').textContent='Copy failed'})}catch(e){$('link').textContent='Copy failed'}};
+{let sx=0,sy=0;const c=document.querySelector('.court');
+ c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ c.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)(dx<0?$('next'):$('back')).click()},{passive:true});}
+addEventListener('hashchange',()=>{const q=PLAYS.find(x=>x.id===location.hash.slice(1));if(q&&q.id!==play.id){loadPlay(q);setPlaying(true)}});
+const QUIZ=[
+ ['The point passes to the wing. What does the point do now?',['Stand and spot up for the kick-back','Cut hard to the rim or screen away','Follow the pass for a handoff'],1,'Never stand after you pass. Point to wing: cut hard to the rim or screen away, then fill.','cut'],
+ ['The wing passes back to the point. What does the wing do?',['Basket cut','Take a step back to give the point room to drive','Screen away'],1,'Wing to point is a step back, not a cut. It opens the lane for a point drive, then we’re back in our set.','w2p'],
+ ['Your teammate drives and touches the paint high, in front of the basket. You’re the low man in the opposite corner.',['Dive to the front of the rim','Cut backdoor along the baseline','Hold the corner'],1,'High touch: the low man cuts backdoor along the baseline.','high'],
+ ['The paint touch is low, next to the block. You’re the 45 on the opposite wing.',['Dive to the rim looking for the ball','Cut backdoor along the baseline','Drift to the corner'],0,'Low touch: the 45 dives.','low'],
+ ['You cut to the rim and don’t get the pass.',['Post up and call for it','Vacate right away and fill an open spot','Stay in the lane for the rebound'],1,'If you don’t get the pass, you must vacate!','low'],
+ ['The point dribbles right at you on the wing.',['Come back toward him for a handoff','Chop: cut through, open up, fill the opposite corner','Hold your spot'],1,'Dribble at = chop. Cut through, open up to find space, then fill the opposite corner.','chop'],
+ ['Your defender is in the passing lane and the ball is looking at you.',['Fight back toward the ball','Plant and go backdoor, or run yoyo','Wait for a screen'],1,'Denied? Plant and go backdoor. Yoyo is the other answer.','denied'],
+ ['The ball is skipped from one wing to the other. Who cuts?',['The player who threw the skip','The point','The corner on the catch side'],1,'Play off where the ball ends up, not where it was skipped from. Wing to wing: the point cuts.','skip'],
+ ['The ball drives middle. You’re in the corner on that side.',['Hold the deep corner','Drift up to the wing','Cut to the rim'],0,'Middle drive: hold the deep corner. Your defender has to choose between the layup and your open three.','high'],
+ ['Your teammate drives baseline on your side. You’re in that corner.',['Hold the corner','Drift up to the wing','Cut under the basket'],1,'Same-side baseline drive: drift up to the wing to clear the baseline and give him a kick-out window.','low'],
+ ['You’re not sure what the read is.',['Stand still until someone tells you','Step out, wait a beat for a drive, then yoyo or cut through','Cut immediately'],1,'When in doubt, step out. Wait a beat to see if a drive is coming, then yoyo or cut through.','doubt'],
+ ['You’re on the wing and the cutter is open. What pass?',['Lob','Chest pass','Bounce pass'],2,'Wing passes to cutters are bounce passes.','cut'],
+ ['Get action: your defender goes under the handoff.',['Turn the corner downhill','Shoot it, or the big twists and re-screens','Pass it back to the big'],1,'Under: shoot it if you can. If not, the big twists and re-screens to force your man over.','getunder'],
+ ['You’re the big on the get and you can’t see your man over your inside shoulder.',['Hand it off anyway','Keep it and go downhill','Pass to the corner'],1,'He’s overplaying the handoff. Keep it and get downhill.','getblitz'],
+ ['What is the goal of all our movement?',['Make the most passes','Paint touches and ball reversals that create gaps, driving lanes and open shots','Get the ball to the best player'],1,'Every cut, fill and step back is there to empty a gap. When one opens, attack it.','vgap']
+];
+{let qi=0,score=0,answered=false;const order=QUIZ.map((_,i)=>i);
+ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+ const draw=()=>{const box=$('quiz');
+  if(qi>=order.length){box.innerHTML=`<p class="qq">You got ${score} of ${order.length}.</p><p class="qf">${score===order.length?'Every read right.':'Watch the ones you missed, then try again.'}</p><div class="qa"><button class="pri" id="qagain">Try again</button></div>`;
+   $('qagain').onclick=()=>{qi=0;score=0;order.sort(()=>Math.random()-.5);draw()};return}
+  const [q,opts,ans,why,id]=QUIZ[order[qi]];answered=false;
+  box.innerHTML=`<div class="qmeta"><span>Question ${qi+1} of ${order.length}</span><span>Score ${score}</span></div><p class="qq">${esc(q)}</p><div class="qo">${opts.map((o,j)=>`<button data-j="${j}">${esc(o)}</button>`).join('')}</div><div id="qfb"></div>`;
+  box.querySelectorAll('.qo button').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const j=+b.dataset.j,ok=j===ans;if(ok)score++;
+   box.querySelectorAll('.qo button').forEach(x=>{x.disabled=true;if(+x.dataset.j===ans)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+   $('qfb').innerHTML=`<div class="qf"><b>${ok?'That’s the read.':'Not quite.'}</b>${esc(why)}</div><div class="qa"><button class="pri" id="qnext">${qi+1<order.length?'Next question':'See score'}</button><button id="qwatch">Watch it run</button></div>`;
+   $('qnext').onclick=()=>{qi++;draw();$('quiz').scrollIntoView({block:'nearest'})};
+   $('qwatch').onclick=()=>{loadPlay(PLAYS.find(x=>x.id===id));setPlaying(true);$('tabs').scrollIntoView({behavior:reduce?'auto':'smooth'})};
+   $('qnext').focus()});};
+ draw();}
+
+loadPlay(PLAYS.find(x=>x.id===location.hash.slice(1))||PLAYS[0]);
+setPlaying(true);
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
